@@ -1,16 +1,16 @@
-const { app, BrowserWindow, Menu, dialog } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
 const path = require('path');
 
 let mainWindow;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1320,
-    height: 860,
-    minWidth: 960,
-    minHeight: 640,
-    title: 'MedBill Pro — 3-in-1 Billing Software',
-    backgroundColor: '#f4f7fa',
+    width: 1366,
+    height: 820,
+    minWidth: 1024,
+    minHeight: 650,
+    title: 'MedBill Pro — 3-in-1 POS Billing Software',
+    backgroundColor: '#f1f5f9',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -25,17 +25,17 @@ function createWindow() {
       label: 'File',
       submenu: [
         {
-          label: 'New Bill',
+          label: 'New Bill (F4)',
           accelerator: 'CmdOrCtrl+N',
           click: () => mainWindow.webContents.executeJavaScript('window.switchTab && window.switchTab("billing"); window.clearCart && window.clearCart();')
         },
         {
-          label: 'Print Receipt',
-          accelerator: 'CmdOrCtrl+P',
-          click: () => mainWindow.webContents.executeJavaScript('window.printReceiptNow && window.printReceiptNow();')
+          label: 'Save & Instant Print (F2)',
+          accelerator: 'F2',
+          click: () => mainWindow.webContents.executeJavaScript('window.saveAndPrintBill && window.saveAndPrintBill();')
         },
         {
-          label: 'Sync Offline Bills Now',
+          label: 'Sync Offline Queue Now',
           accelerator: 'CmdOrCtrl+S',
           click: () => mainWindow.webContents.executeJavaScript('window.syncPendingQueue && window.syncPendingQueue(true);')
         },
@@ -64,8 +64,8 @@ function createWindow() {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
               title: 'About MedBill Pro',
-              message: 'MedBill Pro v1.0.0',
-              detail: 'Offline-First 3-in-1 Healthcare Billing Software (Pharmacy • Clinic • Agency GST)\n\nFeatures:\n• 100% Offline Local Storage + Auto Google Sheets Sync\n• Code-128 Barcode Sticker Generator & Scanner Support\n• Dynamic 58mm / 80mm Thermal, A5 & A4 Printing\n\nBuilt by NGI (Nithin Group of Industries) — https://ngiai.me'
+              message: 'MedBill Pro v1.2.0 — Native POS Desktop Software',
+              detail: 'Zero-Lag Offline-First 3-in-1 Healthcare Billing Software\n• Instant Silent Thermal (58mm/80mm) & A5/A4 Printing\n• Separate Pharmacy, Clinic & Agency Dashboards\n• Built-in Customers & Leads Directory\n• Auto Google Sheets Multi-Tab Sync\n\nBuilt by NGI (Nithin Group of Industries)'
             });
           }
         }
@@ -75,6 +75,54 @@ function createWindow() {
 
   Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate));
 }
+
+// Get installed Windows printers asynchronously
+ipcMain.handle('get-printers', async () => {
+  if (!mainWindow) return [];
+  try {
+    const list = await mainWindow.webContents.getPrintersAsync();
+    return list.map(p => ({ name: p.name, displayName: p.displayName || p.name, isDefault: !!p.isDefault }));
+  } catch (e) {
+    return [];
+  }
+});
+
+// Zero-lag direct silent print via offscreen hidden window (no print dialog, no tab redirect!)
+ipcMain.handle('silent-print', async (_event, payload) => {
+  const { html, deviceName, silent = true } = payload || {};
+  return new Promise((resolve) => {
+    const printWin = new BrowserWindow({
+      show: false,
+      width: 800,
+      height: 600,
+      webPreferences: { offscreen: false, sandbox: false }
+    });
+
+    printWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+
+    printWin.webContents.once('did-finish-load', () => {
+      setTimeout(() => {
+        const opts = {
+          silent: !!silent,
+          printBackground: true,
+          margins: { marginType: 'none' }
+        };
+        if (deviceName && deviceName !== '__DEFAULT__') {
+          opts.deviceName = deviceName;
+        }
+        printWin.webContents.print(opts, (success, failureReason) => {
+          if (!printWin.isDestroyed()) printWin.close();
+          resolve({ ok: !!success, error: failureReason || '' });
+        });
+      }, 80);
+    });
+
+    printWin.webContents.once('did-fail-load', (_e, _code, desc) => {
+      if (!printWin.isDestroyed()) printWin.close();
+      resolve({ ok: false, error: desc || 'Failed to render print job' });
+    });
+  });
+});
 
 app.whenReady().then(() => {
   createWindow();

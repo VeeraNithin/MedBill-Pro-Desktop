@@ -1,7 +1,7 @@
 {
   "name": "medbill-pro",
-  "version": "1.0.0",
-  "description": "MedBill Pro — Offline-First 3-in-1 Healthcare Billing Software (Pharmacy, Clinic, Agency) with Barcode Printing & Auto Google Sheets Sync",
+  "version": "1.2.0",
+  "description": "MedBill Pro — Native Offline-First 3-in-1 Healthcare POS Billing Software (Pharmacy, Clinic, Agency) with Silent Direct Thermal/A4 Printing, Customers/Leads CRM & Auto Google Sheets Multi-Tab Sync",
   "main": "main.js",
   "author": "NGI (Nithin Group of Industries)",
   "license": "MIT",
