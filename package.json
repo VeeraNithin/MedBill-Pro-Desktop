@@ -1,0 +1,54 @@
+{
+  "name": "medbill-pro",
+  "version": "1.0.0",
+  "description": "MedBill Pro — Offline-First 3-in-1 Healthcare Billing Software (Pharmacy, Clinic, Agency) with Barcode Printing & Auto Google Sheets Sync",
+  "main": "main.js",
+  "author": "NGI (Nithin Group of Industries)",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "jsbarcode": "^3.11.6"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "me.ngiai.medbillpro",
+    "productName": "MedBill Pro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "assets/**/*",
+      "node_modules/jsbarcode/dist/JsBarcode.all.min.js"
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "MedBill-Pro-${version}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MedBill Pro"
+    }
+  }
+}
