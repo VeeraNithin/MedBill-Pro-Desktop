@@ -1,23 +1,23 @@
 {
-  "name": "medbill-pro",
-  "version": "1.2.0",
-  "description": "MedBill Pro — Native Offline-First 3-in-1 Healthcare POS Billing Software (Pharmacy, Clinic, Agency) with Silent Direct Thermal/A4 Printing, Customers/Leads CRM & Auto Google Sheets Multi-Tab Sync",
+  "name": "medbill-pro-desktop",
+  "version": "1.3.0",
+  "description": "MedBill Pro — Native 3-in-1 Offline POS Desktop Billing Software (Pharmacy, Clinic, Agency GST) with Instant Silent Printing, Local Wi-Fi Mobile Scanner, Connected Device Monitor, Manual Item Entry, Barcode Printing, Customers & Leads CRM, and 4-Tab Google Sheets Sync",
   "main": "main.js",
-  "author": "NGI (Nithin Group of Industries)",
-  "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win"
+    "make-icon": "node scripts/make-icon.js",
+    "build": "node scripts/make-icon.js && electron-builder --win nsis portable"
   },
   "dependencies": {
-    "jsbarcode": "^3.11.6"
+    "jsbarcode": "^3.11.6",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
-    "electron": "^31.0.0",
+    "electron": "^31.7.7",
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "me.ngiai.medbillpro",
+    "appId": "com.ngi.medbillpro",
     "productName": "MedBill Pro",
     "directories": {
       "output": "dist"
@@ -26,22 +26,14 @@
       "main.js",
       "preload.js",
       "app/**/*",
-      "assets/**/*",
-      "node_modules/jsbarcode/dist/JsBarcode.all.min.js"
+      "node_modules/**/*"
     ],
     "win": {
-      "icon": "assets/icon.png",
+      "icon": "build/icon.ico",
       "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64"]
-        },
-        {
-          "target": "portable",
-          "arch": ["x64"]
-        }
-      ],
-      "artifactName": "MedBill-Pro-${version}-${target}.${ext}"
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -49,6 +41,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "MedBill Pro"
+    },
+    "portable": {
+      "artifactName": "MedBill-Pro-${version}-portable.exe"
     }
   }
 }
