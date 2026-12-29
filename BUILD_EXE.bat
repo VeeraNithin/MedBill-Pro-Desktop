@@ -1,22 +1,38 @@
 @echo off
-title MedBill Pro - Build Windows .EXE Installer
-echo ====================================================
-echo   MedBill Pro v1.0.0 - Building Windows Installer
-echo ====================================================
+title MedBill Pro v1.3.0 — Windows Installer Builder
+echo ========================================================
+echo   MedBill Pro v1.3.0 — Building Windows .EXE Installer
+echo ========================================================
 echo.
+echo [1/3] Installing dependencies...
 call npm install
 if errorlevel 1 (
-  echo [ERROR] Please install Node.js from https://nodejs.org first!
+  echo.
+  echo ERROR: npm install failed! Make sure Node.js is installed.
   pause
   exit /b 1
 )
-call node scripts/make-icon.js
-call npm run dist:win
 echo.
-echo ====================================================
-echo   DONE! Check the "dist" folder for:
-echo   1. MedBill-Pro-1.0.0-nsis.exe (Full Installer)
-echo   2. MedBill-Pro-1.0.0-portable.exe (Portable EXE)
-echo ====================================================
+echo [2/3] Generating app icon...
+call npm run make-icon
+if errorlevel 1 (
+  echo.
+  echo ERROR: Icon generation failed!
+  pause
+  exit /b 1
+)
+echo.
+echo [3/3] Packaging Windows Installer (.exe) and Portable (.exe)...
+call npm run build
+if errorlevel 1 (
+  echo.
+  echo ERROR: Build failed! Check the error message above.
+  pause
+  exit /b 1
+)
+echo.
+echo ========================================================
+echo   SUCCESS! Check the "dist" folder for your .exe files!
+echo ========================================================
 explorer dist
 pause

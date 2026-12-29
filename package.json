@@ -26,10 +26,11 @@
       "main.js",
       "preload.js",
       "app/**/*",
+      "assets/**/*",
       "node_modules/**/*"
     ],
     "win": {
-      "icon": "build/icon.ico",
+      "icon": "assets/icon.ico",
       "target": [
         { "target": "nsis", "arch": ["x64"] },
         { "target": "portable", "arch": ["x64"] }
